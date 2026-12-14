@@ -6,6 +6,7 @@ A zero-cost-by-default local job discovery, resume tailoring, and automated appl
 
 - **Onboarding & Profile** (`My Profile & Resume`): Resume upload (PDF/DOCX), extraction, editing, and confirmation.
 - **Job Discovery** (`Discovered Jobs`): Free public job feeds (RemoteOK, Arbeitnow, Remotive), configurable Greenhouse/Lever/Ashby company boards, and manual job URL/description import.
+- **Application Priority**: Jobs posted within 24 hours are processed first, followed by jobs posted 1–2 days ago, then 2–7 days ago, and older listings. Match score breaks ties; listings without a usable posting date come after dated jobs.
 - **Matching & Tailored PDF Resumes**: Hybrid zero-cost matching engine (skills, target roles, location, keywords) and ATS-friendly PDF generator (`storage/generated_resumes/`) with optional free local Ollama, Gemini free-tier, or OpenAI-compatible AI enrichment.
 - **Automated ATS Application (`dry_run` + Live Playwright)**: Fills Greenhouse, Lever, Ashby, and standard web forms, uploads the tailored PDF, captures screenshots, and pauses safely (`needs_attention`) if a CAPTCHA, login wall, or unanswered required field is detected.
 - **Background Worker & Logs** (`Agent Control`, `Activity Logs`, `Dashboard`, `Settings`): Start, pause, resume, stop, or run a single cycle with daily limits, match thresholds, and operating hours.

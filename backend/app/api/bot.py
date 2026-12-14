@@ -29,6 +29,7 @@ from app.services.ai_client import test_ai_connection
 from app.services.ats_applier import apply_to_job
 from app.services.job_discovery import discover_jobs, import_manual_job, rescore_all_jobs
 from app.services.log_service import clear_logs, list_logs, log_event
+from app.services.job_priority import sort_jobs_by_priority
 from app.services.resume_tailor import generate_tailored_resume
 from app.services.settings_service import get_or_create_settings, serialize_settings, update_settings
 from app.services.worker import worker
@@ -199,12 +200,13 @@ def list_jobs(
     search: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
-    stmt = select(Job).where(Job.match_score >= min_score).order_by(Job.match_score.desc(), Job.id.desc())
+    stmt = select(Job).where(Job.match_score >= min_score)
     if status:
         stmt = stmt.where(Job.status == status)
     if source:
         stmt = stmt.where(Job.source == source)
     rows = list(db.scalars(stmt).all())
+    rows = sort_jobs_by_priority(rows)
     if search:
         q = search.strip().lower()
         rows = [j for j in rows if q in j.title.lower() or q in j.company.lower() or q in j.description.lower()]

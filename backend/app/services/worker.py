@@ -11,6 +11,7 @@ from app.services import profile_service
 from app.services.ats_applier import apply_to_job, is_playwright_ready
 from app.services.job_discovery import discover_jobs
 from app.services.log_service import log_event
+from app.services.job_priority import sort_jobs_by_priority
 from app.services.resume_tailor import generate_tailored_resume
 from app.services.settings_service import get_or_create_settings, get_or_create_worker_state
 
@@ -84,16 +85,15 @@ class BackgroundWorker:
         applied = 0
 
         if bot_settings.auto_apply_enabled:
-            eligible_jobs = list(
+            eligible_jobs = sort_jobs_by_priority(list(
                 db.scalars(
                     select(Job)
                     .where(
                         Job.match_score >= bot_settings.min_match_score,
                         Job.status.in_(["discovered", "matched", "tailored"]),
                     )
-                    .order_by(Job.match_score.desc(), Job.id.asc())
                 ).all()
-            )
+            ))
             for job in eligible_jobs:
                 if self._stop_event.is_set() or self._paused:
                     break
